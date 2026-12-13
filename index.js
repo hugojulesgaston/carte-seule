@@ -67,6 +67,42 @@ function createShapeIcon(forme, couleur) {
     });
 }
 
+// 3bis. Légende fixe sur la carte (3 éléments)
+const legend = L.control({ position: 'bottomright' });
+
+legend.onAdd = function () {
+    const div = L.DomUtil.create('div', 'map-legend');
+
+    // Bloque les clics et le scroll sur la carte sous la légende
+    L.DomEvent.disableClickPropagation(div);
+    L.DomEvent.disableScrollPropagation(div);
+
+    // Réutilise votre fonction createShapeIcon
+    const getSvg = (forme, couleur) => createShapeIcon(forme, couleur).options.html;
+
+    div.innerHTML = `
+        <div class="map-legend-header">Légende</div>
+        <div class="map-legend-body">
+            <div class="legend-item">
+                <span class="legend-icon-slot">${getSvg('pin', '#3498db')}</span>
+                Personnels
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon-slot">${getSvg('pin', '#1abc9c')}</span>
+                Formation
+            </div>
+            <div class="legend-item">
+                <span class="legend-icon-slot">${getSvg('pin', '#e74c3c')}</span>
+                Collaboratifs
+            </div>
+        </div>
+    `;
+
+    return div;
+};
+
+legend.addTo(map);
+
 // 4. Lecture du CSV et regroupement dynamique intégré
 let allPointsData = [];
 const markersLayerGroup = L.layerGroup().addTo(map);
