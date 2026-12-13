@@ -67,7 +67,7 @@ function createShapeIcon(forme, couleur) {
 }
 
 // 4. Lecture du CSV avec regroupement automatique (Pin agrandi)
-const markersCluster = L.markerClusterGroup({
+const markersCluster = new L.markerClusterGroup({
     maxClusterRadius: 28, // Distance en pixels en dessous de laquelle les points fusionnent (augmentez à 35 ou 40 si besoin)
     showCoverageOnHover: false, // Masque le polygone bleu au survol
     spiderfyOnMaxZoom: true, // Écarte les points en étoile si deux points ont exactement les mêmes coordonnées GPS
