@@ -66,67 +66,107 @@ function createShapeIcon(forme, couleur) {
     });
 }
 
-// 4. Lecture du CSV avec regroupement automatique (Pin agrandi)
-const markersCluster = new L.markerClusterGroup({
-    maxClusterRadius: 28, // Distance en pixels en dessous de laquelle les points fusionnent (augmentez à 35 ou 40 si besoin)
-    showCoverageOnHover: false, // Masque le polygone bleu au survol
-    spiderfyOnMaxZoom: true, // Écarte les points en étoile si deux points ont exactement les mêmes coordonnées GPS
-    iconCreateFunction: function(cluster) {
-        const count = cluster.getChildCount();
-        const size = 38; // Taille du pin regroupé (plus gros que le 22px des points simples)
-        const pinColor = '#e74c3c'; // Couleur du pin regroupé (modifiable, ex: #2c3e50 ou #e67e22)
-
-        return L.divIcon({
-            className: 'custom-shape',
-            html: `
-                <div style="position: relative; width: ${size}px; height: ${size}px;">
-                    <svg width="${size}" height="${size}" viewBox="0 0 22 22">
-                        <path d="M11 1C6.5 1 3 4.5 3 9c0 5.5 8 12 8 12s8-6.5 8-12c0-4.5-3.5-8-8-8z" 
-                              fill="${pinColor}" stroke="#ffffff" stroke-width="1.5"/>
-                    </svg>
-                    <span style="position: absolute; top: 5px; left: 0; width: 100%; text-align: center; color: white; font-weight: bold; font-size: 11px; font-family: sans-serif;">
-                        ${count}
-                    </span>
-                </div>
-            `,
-            iconSize: [size, size],
-            iconAnchor: [size / 2, size] // Ancre placée tout en bas de la pointe du pin
-        });
-    }
-});
+// 4. Lecture du CSV et regroupement dynamique intégré
+let allPointsData = [];
+const markersLayerGroup = L.layerGroup().addTo(map);
 
 Papa.parse('points.csv', {
     download: true,
     header: true,
     skipEmptyLines: true,
     complete: function(results) {
-        results.data.forEach(point => {
-            const lat = parseFloat(point.lat);
-            const lon = parseFloat(point.lon);
-            
-            if (!isNaN(lat) && !isNaN(lon)) {
-                const marker = L.marker([lat, lon], {
-                    icon: createShapeIcon(point.forme, point.couleur)
-                }); // Note : on a retiré .addTo(map) ici
-
-                if (point.infobulle) {
-                    marker.bindTooltip(point.infobulle, {
-                        direction: 'top',
-                        offset: [0, -10]
-                    });
-                }
-
-                marker.on('click', () => {
-                    openCarouselModal(point.infobulle, point.id, point.pref);
-                });
-
-                markersCluster.addLayer(marker); // On ajoute le point au groupe
-            }
-        });
-
-        map.addLayer(markersCluster); // On affiche le groupe sur la carte
+        allPointsData = results.data.filter(p => !isNaN(parseFloat(p.lat)) && !isNaN(parseFloat(p.lon)));
+        renderDynamicMarkers();
     }
 });
+
+// Recalcule l'affichage à chaque changement de zoom
+map.on('zoomend', renderDynamicMarkers);
+
+function renderDynamicMarkers() {
+    markersLayerGroup.clearLayers();
+    const thresholdPx = 28; // Distance en pixels en dessous de laquelle les points fusionnent
+    const visited = new Array(allPointsData.length).fill(false);
+
+    for (let i = 0; i < allPointsData.length; i++) {
+        if (visited[i]) continue;
+        visited[i] = true;
+
+        const p1 = allPointsData[i];
+        const lat1 = parseFloat(p1.lat);
+        const lon1 = parseFloat(p1.lon);
+        const pt1 = map.latLngToContainerPoint([lat1, lon1]);
+
+        const cluster = [p1];
+
+        // Cherche tous les autres points trop proches à l'écran
+        for (let j = i + 1; j < allPointsData.length; j++) {
+            if (visited[j]) continue;
+            const p2 = allPointsData[j];
+            const pt2 = map.latLngToContainerPoint([parseFloat(p2.lat), parseFloat(p2.lon)]);
+            const dist = Math.hypot(pt1.x - pt2.x, pt1.y - pt2.y);
+
+            if (dist < thresholdPx) {
+                visited[j] = true;
+                cluster.push(p2);
+            }
+        }
+
+        if (cluster.length === 1) {
+            // Point isolé : affichage normal avec sa forme et sa couleur
+            const marker = L.marker([lat1, lon1], {
+                icon: createShapeIcon(p1.forme, p1.couleur)
+            }).addTo(markersLayerGroup);
+
+            if (p1.infobulle) {
+                marker.bindTooltip(p1.infobulle, { direction: 'top', offset: [0, -10] });
+            }
+            marker.on('click', () => openCarouselModal(p1.infobulle, p1.id, p1.pref));
+        } else {
+            // Plusieurs points superposés : calcul du centre géométrique
+            let sumLat = 0, sumLon = 0;
+            cluster.forEach(p => {
+                sumLat += parseFloat(p.lat);
+                sumLon += parseFloat(p.lon);
+            });
+            const centerLat = sumLat / cluster.length;
+            const centerLon = sumLon / cluster.length;
+
+            // Création du gros pin au centre géométrique
+            const size = 38;
+            const pinColor = '#e74c3c'; // Couleur du gros pin (modifiable)
+            const clusterIcon = L.divIcon({
+                className: 'custom-shape',
+                html: `
+                    <div style="position: relative; width: ${size}px; height: ${size}px;">
+                        <svg width="${size}" height="${size}" viewBox="0 0 22 22">
+                            <path d="M11 1C6.5 1 3 4.5 3 9c0 5.5 8 12 8 12s8-6.5 8-12c0-4.5-3.5-8-8-8z" 
+                                  fill="${pinColor}" stroke="#ffffff" stroke-width="1.5"/>
+                        </svg>
+                        <span style="position: absolute; top: 5px; left: 0; width: 100%; text-align: center; color: white; font-weight: bold; font-size: 11px; font-family: sans-serif;">
+                            ${cluster.length}
+                        </span>
+                    </div>
+                `,
+                iconSize: [size, size],
+                iconAnchor: [size / 2, size]
+            });
+
+            const clusterMarker = L.marker([centerLat, centerLon], { icon: clusterIcon }).addTo(markersLayerGroup);
+            clusterMarker.bindTooltip(`${cluster.length} points regroupés (cliquez pour zoomer)`, {
+                direction: 'top',
+                offset: [0, -size]
+            });
+
+            // Au clic sur le gros pin : zoome sur le groupe pour séparer les points
+            clusterMarker.on('click', () => {
+                const bounds = L.latLngBounds(cluster.map(p => [parseFloat(p.lat), parseFloat(p.lon)]));
+                map.fitBounds(bounds, { padding:, maxZoom: 14 });
+            });
+        }
+    }
+}
+
 
 
 // 5. Gestion de la modale, des titres, du texte et du Carrousel
