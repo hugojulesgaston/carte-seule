@@ -85,7 +85,7 @@ map.on('zoomend', renderDynamicMarkers);
 
 function renderDynamicMarkers() {
     markersLayerGroup.clearLayers();
-    const thresholdPx = 28; // Distance en pixels en dessous de laquelle les points fusionnent
+    const thresholdPx = 28;
     const visited = new Array(allPointsData.length).fill(false);
 
     for (let i = 0; i < allPointsData.length; i++) {
@@ -95,15 +95,14 @@ function renderDynamicMarkers() {
         const p1 = allPointsData[i];
         const lat1 = parseFloat(p1.lat);
         const lon1 = parseFloat(p1.lon);
-        const pt1 = map.latLngToContainerPoint([lat1, lon1]);
+        const pt1 = map.latLngToContainerPoint(L.latLng(lat1, lon1));
 
         const cluster = [p1];
 
-        // Cherche tous les autres points trop proches à l'écran
         for (let j = i + 1; j < allPointsData.length; j++) {
             if (visited[j]) continue;
             const p2 = allPointsData[j];
-            const pt2 = map.latLngToContainerPoint([parseFloat(p2.lat), parseFloat(p2.lon)]);
+            const pt2 = map.latLngToContainerPoint(L.latLng(parseFloat(p2.lat), parseFloat(p2.lon)));
             const dist = Math.hypot(pt1.x - pt2.x, pt1.y - pt2.y);
 
             if (dist < thresholdPx) {
@@ -113,17 +112,15 @@ function renderDynamicMarkers() {
         }
 
         if (cluster.length === 1) {
-            // Point isolé : affichage normal avec sa forme et sa couleur
-            const marker = L.marker([lat1, lon1], {
+            const marker = L.marker(L.latLng(lat1, lon1), {
                 icon: createShapeIcon(p1.forme, p1.couleur)
             }).addTo(markersLayerGroup);
 
             if (p1.infobulle) {
-                marker.bindTooltip(p1.infobulle, { direction: 'top', offset: [0, -10] });
+                marker.bindTooltip(p1.infobulle, { direction: 'top', offset: L.point(0, -10) });
             }
             marker.on('click', () => openCarouselModal(p1.infobulle, p1.id, p1.pref));
         } else {
-            // Plusieurs points superposés : calcul du centre géométrique
             let sumLat = 0, sumLon = 0;
             cluster.forEach(p => {
                 sumLat += parseFloat(p.lat);
@@ -132,9 +129,8 @@ function renderDynamicMarkers() {
             const centerLat = sumLat / cluster.length;
             const centerLon = sumLon / cluster.length;
 
-            // Création du gros pin au centre géométrique
             const size = 38;
-            const pinColor = '#e74c3c'; // Couleur du gros pin (modifiable)
+            const pinColor = '#e74c3c';
             const clusterIcon = L.divIcon({
                 className: 'custom-shape',
                 html: `
@@ -148,25 +144,23 @@ function renderDynamicMarkers() {
                         </span>
                     </div>
                 `,
-                iconSize: [size, size],
-                iconAnchor: [size / 2, size]
+                iconSize: L.point(size, size),
+                iconAnchor: L.point(size / 2, size)
             });
 
-            const clusterMarker = L.marker([centerLat, centerLon], { icon: clusterIcon }).addTo(markersLayerGroup);
+            const clusterMarker = L.marker(L.latLng(centerLat, centerLon), { icon: clusterIcon }).addTo(markersLayerGroup);
             clusterMarker.bindTooltip(`${cluster.length} points regroupés (cliquez pour zoomer)`, {
                 direction: 'top',
-                offset: [0, -size]
+                offset: L.point(0, -size)
             });
 
-            // Au clic sur le gros pin : zoome sur le groupe pour séparer les points
             clusterMarker.on('click', () => {
-                const bounds = L.latLngBounds(cluster.map(p => [parseFloat(p.lat), parseFloat(p.lon)]));
-                map.fitBounds(bounds, { padding:[60,60], maxZoom: 14 });
+                const bounds = L.latLngBounds(cluster.map(p => L.latLng(parseFloat(p.lat), parseFloat(p.lon))));
+                map.fitBounds(bounds, { padding: L.point(60, 60), maxZoom: 14 });
             });
         }
     }
 }
-
 
 
 // 5. Gestion de la modale, des titres, du texte et du Carrousel
