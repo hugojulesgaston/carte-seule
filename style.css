@@ -1,0 +1,169 @@
+/* Réinitialisation et structure générale */
+* {
+    box-sizing: border-box;
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background-color: #f4f6f8;
+    color: #2c3e50;
+}
+
+/* --- BARRE DE NAVIGATION (HEADER) --- */
+.site-navbar {
+    background-color: #2c3e50;
+    padding: 0 30px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+    position: relative;
+    z-index: 2000;
+}
+
+.site-brand {
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    text-decoration: none;
+    letter-spacing: 0.5px;
+}
+
+.site-brand:hover {
+    color: #1abc9c;
+}
+
+/* Menu déroulant */
+.site-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.site-dropbtn {
+    background-color: #34495e;
+    color: #ffffff;
+    padding: 10px 20px;
+    font-size: 15px;
+    font-weight: bold;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s;
+}
+
+.site-dropbtn:hover {
+    background-color: #1abc9c;
+}
+
+.site-dropdown-content {
+    display: none;
+    position: absolute;
+    right: 0;
+    top: 100%;
+    margin-top: 4px;
+    background-color: #ffffff;
+    min-width: 220px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    border-radius: 6px;
+    z-index: 2001;
+    overflow: hidden;
+}
+
+.site-dropdown-content a {
+    color: #2c3e50;
+    padding: 13px 18px;
+    text-decoration: none;
+    display: block;
+    font-size: 15px;
+    border-bottom: 1px solid #eef2f5;
+    transition: background-color 0.2s, padding-left 0.2s;
+}
+
+.site-dropdown-content a:last-child {
+    border-bottom: none;
+}
+
+.site-dropdown-content a:hover {
+    background-color: #f0f4f8;
+    color: #1abc9c;
+    padding-left: 22px;
+}
+
+/* Marqueur pour la page en cours */
+.site-dropdown-content a.active {
+    background-color: #eef2f5;
+    color: #1abc9c;
+    font-weight: bold;
+    border-left: 4px solid #1abc9c;
+}
+
+.site-dropdown:hover .site-dropdown-content,
+.site-dropdown-content.show {
+    display: block;
+}
+
+/* --- CONTENU PRINCIPAL --- */
+.site-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Conteneur standard pour les pages texte (Accueil, Parcours, News, Contact) */
+.page-container {
+    max-width: 900px;
+    width: 90%;
+    margin: 40px auto;
+    background: #ffffff;
+    padding: 40px;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.page-container h1 {
+    margin-top: 0;
+    color: #2c3e50;
+    border-bottom: 2px solid #eef2f5;
+    padding-bottom: 15px;
+}
+
+/* --- PIED DE PAGE (FOOTER) --- */
+.site-footer {
+    background-color: #2c3e50;
+    color: #bdc3c7;
+    text-align: center;
+    padding: 16px 20px;
+    font-size: 14px;
+    z-index: 2000;
+}
+
+.site-footer a {
+    color: #1abc9c;
+    text-decoration: none;
+    margin: 0 8px;
+}
+
+.site-footer a:hover {
+    text-decoration: underline;
+}
+@media (max-width: 600px) {
+    .site-navbar {
+        padding: 0 15px;
+    }
+    .site-brand {
+        font-size: 17px;
+    }
+    .page-container {
+        padding: 20px;
+        margin: 20px auto;
+    }
+}

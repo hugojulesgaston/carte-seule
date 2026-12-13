@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mes travaux - Carte Interactive</title>
+    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="leaflet.css" />
+    <style>
+        #map {
+            flex: 1;
+            width: 100%;
+            min-height: 400px;
+            background-color: #eef2f5;
+        }
+        .custom-shape {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        .custom-shape:hover {
+            transform: scale(1.3);
+        }
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 3000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: #1a252f;
+            width: 90%;
+            max-width: 1100px;
+            height: 82%;
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+        }
+        .modal-header {
+            padding: 14px 20px;
+            background: #2c3e50;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 26px;
+            cursor: pointer;
+            line-height: 1;
+        }
+        .modal-body-split {
+            flex: 1;
+            display: flex;
+            overflow: hidden;
+            background-color: #111;
+        }
+        /* Zone de texte permanente à gauche */
+        .modal-description {
+            width: 340px;
+            min-width: 260px;
+            background-color: #ffffff;
+            color: #2c3e50;
+            padding: 25px;
+            overflow-y: auto;
+            font-size: 15px;
+            line-height: 1.6;
+            border-right: 1px solid #cbd5e1;
+        }
+
+        /* Espacement des paragraphes */
+        .modal-description p {
+            margin: 0 0 16px 0;
+        }
+        .modal-description p:last-child {
+            margin-bottom: 0;
+        }
+
+        /* Lettrine flottante : capitale de corps x3 sur 3 lignes */
+        .modal-description p::first-letter {
+            font-size: 3.1em;         /* Corps x3 */
+            text-transform: uppercase;
+            font-weight: bold;
+            color: #2c3e50;           /* Bleu nuit (identique à la barre de titre) */
+            float: left;
+            line-height: 0.78;        /* Ajuste l'alignement vertical sur 3 lignes */
+            margin-right: 9px;
+            margin-top: 4px;
+        }
+
+         .carousel-container {
+            flex: 1;
+            position: relative; /* Indispensable pour positionner les flèches */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #111;
+            overflow: hidden;
+            padding: 20px;
+			touch-action: none; /* Indispensable pour le pincement tactile sur mobile */
+			user-select: none; 
+        }
+        .carousel-image {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            cursor: zoom-in;
+            transition: transform 0.15s ease-out;
+            transform-origin: center center;
+            user-select: none;
+			user-select: none;
+            z-index: 1; /* L'image reste en arrière-plan */
+        }
+        .carousel-image.zoomed {
+            cursor: zoom-out;
+            transition: none; /* Fluide lors du mouvement de souris */
+        }
+        .zoom-badge {
+            display: none; /* Caché tant que le zoom est à 1x */
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            background: rgba(26, 188, 156, 0.9);
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: bold;
+            z-index: 20;
+            pointer-events: none; /* Ne gêne pas le clic ou la molette */
+        }
+		.carousel-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(44, 62, 80, 0.85);
+            color: white;
+            border: none;
+            font-size: 24px;
+            padding: 14px 18px;
+            cursor: pointer;
+            border-radius: 50%;
+            transition: background 0.2s;
+            user-select: none;
+            z-index: 20; /* Toujours au-dessus de l'image zoomée */
+        }
+        .carousel-btn:hover {
+            background: #1abc9c;
+        }
+        .carousel-prev { left: 20px; }
+        .carousel-next { right: 20px; }
+        .carousel-counter {
+            position: absolute;
+            bottom: 15px;
+            background: rgba(0, 0, 0, 0.65);
+            color: white;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            z-index: 20;
+        }
+        @media (max-width: 768px) {
+			.modal-content {
+				width: 96%;
+				height: 90%;
+			}
+			.modal-body-split {
+				flex-direction: column;
+			}
+			.modal-description {
+				width: 100%;
+				max-height: 35%;
+				padding: 15px;
+				border-right: none;
+				border-bottom: 1px solid #cbd5e1;
+			}
+			.carousel-btn {
+				padding: 10px 14px;
+				font-size: 18px;
+			}
+			.carousel-prev { left: 10px; }
+			.carousel-next { right: 10px; }
+		}
+
+    </style>
+</head>
+<body>
+
+    <main class="site-content">
+        <div id="map"></div>
+    </main>
+
+    <div id="modal" class="modal-overlay">
+        <div class="modal-content">
+            <div class="modal-header">
+                <span id="modal-title">Détails</span>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body-split">
+                <div id="modal-desc" class="modal-description"></div>
+                <div class="carousel-container">
+                    <button class="carousel-btn carousel-prev" id="prevBtn" onclick="changeSlide(-1)">&#10094;</button>
+                    <img id="carousel-img" class="carousel-image" src="" alt="Photo du projet" />
+                    <button class="carousel-btn carousel-next" id="nextBtn" onclick="changeSlide(1)">&#10095;</button>
+                    <div class="zoom-badge" id="zoom-badge">Zoom : 1.0x</div>
+                    <div class="carousel-counter" id="carousel-counter">1 / 1</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="layout.js"></script>
+    <script src="leaflet-global.js"></script>
+    <script src="papaparse.min.js"></script>
+    <script src="carte.js"></script>
+</body>
+</html>

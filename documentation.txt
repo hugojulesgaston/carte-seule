@@ -1,0 +1,54 @@
+Pour ajouter un chantier, il suffit de le créer dans le fichier Excel "fichier données de test pour site Pierrot.xlsx". Enregistrer puis faire un enregistrer sous "points.csv" (choisir type texte brut avec délimiteurs) avec encodage UTF-8 
+Créer la page de texte de description du chantier (avec le bloc note, pas word!) qui sera affiché avec le diaporama. Le nommer x.txt (où x est le numéro du chantier). Pour faire apparaître une lettrine au début du paragraphe suivant, il suffit de passer deux fois à la ligne.
+Choisir les photos qui alimenteront le carrousel et les renommer pour définir l'ordre d'affichage : 1.jpg, 2.jpg, 3.jpg, etc.
+Remplacer le fichier points.csv à la racine du site par le nouveau créé. 
+Déposer le fichier x.txt dans le répertoire /texte
+Déposer les fichiers photos dans le répertoire /images/x (où x est bien entendu le numéro du chantier)
+
+
+Structure du fichier
+
+id    Numéro unique de référence du chantier
+lat		Latitude à relever dans GoogleMap
+lon		Longitude à relever dans GoogleMap
+forme		Forme de la balise (voir détail ci-dessous)
+couleur		Couleur de la balise (voir détail ci-dessous)
+infobulle	Texte à afficher lorsqu'on survole la balise et qui sera le titre du carroussel
+pref		Indique le numéro de la première photo du carroussel (qui symbolise le projet)
+
+
+Formes possibles (cercle par défaut si vide)
+
+cercle 
+carre
+etoile
+triangle
+hexagone
+losange
+pin
+etoile
+
+
+Couleur			Code à mettre dans le CSV	Rendu visuel
+
+Rouge corail		#e74c3c				Rouge vif, idéal pour les alertes ou sièges
+Bleu océan		#3498db				Bleu doux et très lisible
+Bleu nuit		#2c3e50				Très sobre, presque noir
+Vert émeraude		#2ecc71				Vert franc et moderne
+Vert sapin		#27ae60				Vert plus foncé et contrasté
+Jaune soleil		#f1c40f				Jaune soutenu (visible sur fond blanc)
+Orange carotte		#e67e22				Orange chaleureux
+Violet améthyste	#9b59b6				Violet équilibré
+Turquoise		#1abc9c				Entre le bleu et le vert
+Gris ardoise		#7f8c8d				Neutre, utile pour les points inactifs
+
+
+Balise SVG	Forme			Utilisation principale
+
+<circle>	Cercle			Point standard
+<rect>		Rectangle / Carré	Peut avoir des coins arrondis (rx, ry)
+<ellipse>	Ellipse			Cercle étiré
+<polygon>	Polygone fermé		Triangle, losange, étoile, hexagone...
+<polyline>	Ligne brisée ouverte	Graphiques, tracés
+<line>		Segment de droite	Séparateurs
+<path>		Tracé libre		Courbes complexes, gouttes (pins GPS), icônes

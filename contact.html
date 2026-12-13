@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nous contacter - Mon Espace Personnel</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .form-group label {
+            font-weight: bold;
+            font-size: 14px;
+            color: #2c3e50;
+        }
+        .form-group input,
+        .form-group textarea {
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 15px;
+        }
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #1abc9c;
+        }
+        .btn-submit {
+            background-color: #2c3e50;
+            color: #ffffff;
+            border: none;
+            padding: 14px 24px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            align-self: flex-start;
+            transition: background-color 0.2s;
+        }
+        .btn-submit:hover {
+            background-color: #1abc9c;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="site-content">
+        <div class="page-container">
+            <h1>Nous contacter</h1>
+            <p>Vous avez une question sur mes travaux ou souhaitez échanger sur un projet ? Je me ferai un plaisir d'échanger avec vous. Remplissez le formulaire ci-dessous.</p>
+
+            <form class="contact-form" onsubmit="envoyerMessage(event)">
+                <div class="form-group">
+                    <label for="nom">Votre nom</label>
+                    <input type="text" id="nom" required placeholder="Ex : Jean Dupont">
+                </div>
+
+                <div class="form-group">
+                    <label for="sujet">Sujet</label>
+                    <input type="text" id="sujet" required placeholder="Ex : Renseignement sur un projet">
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Votre message</label>
+                    <textarea id="message" rows="6" required placeholder="Écrivez votre message ici..."></textarea>
+                </div>
+
+                <button type="submit" class="btn-submit">Préparer l'envoi par e-mail</button>
+            </form>
+        </div>
+    </main>
+
+    <script src="layout.js"></script>
+    <script>
+        function envoyerMessage(e) {
+            e.preventDefault();
+            const destinataire = "pierrot.boulanger@free.fr";
+            const nom = encodeURIComponent(document.getElementById("nom").value);
+            const sujet = encodeURIComponent(document.getElementById("sujet").value);
+            const message = encodeURIComponent("De : " + document.getElementById("nom").value + "\n\n" + document.getElementById("message").value);
+
+            window.location.href = `mailto:${destinataire}?subject=${sujet}&body=${message}`;
+        }
+    </script>
+</body>
+</html>

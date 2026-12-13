@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon parcours - Mon Espace Personnel</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .timeline {
+            border-left: 3px solid #1abc9c;
+            padding-left: 25px;
+            margin-top: 30px;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .timeline-item::before {
+            content: "";
+            position: absolute;
+            left: -33px;
+            top: 5px;
+            width: 13px;
+            height: 13px;
+            background-color: #1abc9c;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            box-shadow: 0 0 0 2px #1abc9c;
+        }
+        .timeline-date {
+            font-size: 14px;
+            font-weight: bold;
+            color: #1abc9c;
+            text-transform: uppercase;
+        }
+        .timeline-item h3 {
+            margin: 5px 0 8px 0;
+            color: #2c3e50;
+        }
+        .timeline-item p {
+            margin: 0;
+            color: #555;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="site-content">
+        <div class="page-container">
+            <h1>Mon parcours</h1>
+            <p>Retrouvez ci-dessous les principales étapes de mon parcours professionnel et mes domaines d'expertise.</p>
+
+            <div class="timeline">
+                <div class="timeline-item">
+                    <span class="timeline-date">2023 - Aujourd'hui</span>
+                    <h3>Poste ou Activité actuelle</h3>
+                    <p>Description de vos missions principales, de vos réalisations marquantes et des projets menés sur le territoire.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-date">2019 - 2023</span>
+                    <h3>Expérience précédente</h3>
+                    <p>Détails sur les compétences acquises, les collaborations et les résultats obtenus.</p>
+                </div>
+
+                <div class="timeline-item">
+                    <span class="timeline-date">2016 - 2019</span>
+                    <h3>Formation / Diplôme</h3>
+                    <p>Intitulé du diplôme, établissement et spécialisation.</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script src="layout.js"></script>
+</body>
+</html>

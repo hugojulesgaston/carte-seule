@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News - Mon Espace Personnel</title>
+    <link rel="stylesheet" href="style.css" />
+    <style>
+        .news-article {
+            border-bottom: 1px solid #eef2f5;
+            padding: 25px 0;
+        }
+        .news-article:last-child {
+            border-bottom: none;
+        }
+        .news-date {
+            display: inline-block;
+            background-color: #eef2f5;
+            color: #2c3e50;
+            font-size: 13px;
+            font-weight: bold;
+            padding: 4px 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .news-article h2 {
+            margin: 0 0 10px 0;
+            font-size: 22px;
+            color: #2c3e50;
+        }
+        .news-article p {
+            color: #555;
+            line-height: 1.6;
+            margin: 0 0 12px 0;
+        }
+        .news-link {
+            color: #1abc9c;
+            font-weight: bold;
+            text-decoration: none;
+            font-size: 15px;
+        }
+        .news-link:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <main class="site-content">
+        <div class="page-container">
+            <h1>Actualités (News)</h1>
+            <p>Suivez les dernières mises à jour de mes projets et l'ajout de nouveaux points sur la carte.</p>
+
+            <article class="news-article">
+                <span class="news-date">13 décembre 2026</span>
+                <h2>Mise en ligne de la carte interactive des travaux</h2>
+                <p>Découvrez désormais l'ensemble de mes réalisations réparties en France métropolitaine grâce à une carte interactive permettant de consulter chaque fiche détaillée.</p>
+                <a href="carte.html" class="news-link">Ouvrir la carte interactive &rarr;</a>
+            </article>
+
+            <article class="news-article">
+                <span class="news-date">15 novembre 2026</span>
+                <h2>Lancement d'un nouveau projet régional</h2>
+                <p>Présentation d'une nouvelle étude menée en région. Les données et résultats complets sont en cours de publication.</p>
+            </article>
+        </div>
+    </main>
+
+    <script src="layout.js"></script>
+</body>
+</html>
