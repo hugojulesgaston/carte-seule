@@ -186,7 +186,7 @@ function renderDynamicMarkers() {
             });
 
             const clusterMarker = L.marker(L.latLng(centerLat, centerLon), { icon: clusterIcon }).addTo(markersLayerGroup);
-            clusterMarker.bindTooltip(`${cluster.length} points regroupés (cliquez pour zoomer)`, {
+            clusterMarker.bindTooltip(`${cluster.length} sites regroupés (cliquez pour zoomer)`, {
                 direction: 'top',
                 offset: L.point(0, -size)
             });
