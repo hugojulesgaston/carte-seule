@@ -66,7 +66,35 @@ function createShapeIcon(forme, couleur) {
     });
 }
 
-// 4. Lecture du CSV
+// 4. Lecture du CSV avec regroupement automatique (Pin agrandi)
+const markersCluster = L.markerClusterGroup({
+    maxClusterRadius: 28, // Distance en pixels en dessous de laquelle les points fusionnent (augmentez à 35 ou 40 si besoin)
+    showCoverageOnHover: false, // Masque le polygone bleu au survol
+    spiderfyOnMaxZoom: true, // Écarte les points en étoile si deux points ont exactement les mêmes coordonnées GPS
+    iconCreateFunction: function(cluster) {
+        const count = cluster.getChildCount();
+        const size = 38; // Taille du pin regroupé (plus gros que le 22px des points simples)
+        const pinColor = '#e74c3c'; // Couleur du pin regroupé (modifiable, ex: #2c3e50 ou #e67e22)
+
+        return L.divIcon({
+            className: 'custom-shape',
+            html: `
+                <div style="position: relative; width: ${size}px; height: ${size}px;">
+                    <svg width="${size}" height="${size}" viewBox="0 0 22 22">
+                        <path d="M11 1C6.5 1 3 4.5 3 9c0 5.5 8 12 8 12s8-6.5 8-12c0-4.5-3.5-8-8-8z" 
+                              fill="${pinColor}" stroke="#ffffff" stroke-width="1.5"/>
+                    </svg>
+                    <span style="position: absolute; top: 5px; left: 0; width: 100%; text-align: center; color: white; font-weight: bold; font-size: 11px; font-family: sans-serif;">
+                        ${count}
+                    </span>
+                </div>
+            `,
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size] // Ancre placée tout en bas de la pointe du pin
+        });
+    }
+});
+
 Papa.parse('points.csv', {
     download: true,
     header: true,
@@ -79,7 +107,7 @@ Papa.parse('points.csv', {
             if (!isNaN(lat) && !isNaN(lon)) {
                 const marker = L.marker([lat, lon], {
                     icon: createShapeIcon(point.forme, point.couleur)
-                }).addTo(map);
+                }); // Note : on a retiré .addTo(map) ici
 
                 if (point.infobulle) {
                     marker.bindTooltip(point.infobulle, {
@@ -91,10 +119,15 @@ Papa.parse('points.csv', {
                 marker.on('click', () => {
                     openCarouselModal(point.infobulle, point.id, point.pref);
                 });
+
+                markersCluster.addLayer(marker); // On ajoute le point au groupe
             }
         });
+
+        map.addLayer(markersCluster); // On affiche le groupe sur la carte
     }
 });
+
 
 // 5. Gestion de la modale, des titres, du texte et du Carrousel
 const modal = document.getElementById('modal');
