@@ -1,4 +1,5 @@
 // 1. Initialisation de la carte
+window.L = window.L || window.leaflet;
 const map = L.map('map', {
     center: [46.603354, 1.888334],
     zoom: 6,
