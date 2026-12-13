@@ -5,7 +5,8 @@ const map = L.map('map', {
     zoom: 6,
     minZoom: 5,
     maxZoom: 14,
-    zoomControl: true
+    zoomControl: true,
+    attributionControl: false // Supprime le logo et le texte "Leaflet"
 });
 
 // 2. Contour de la France
@@ -81,7 +82,7 @@ legend.onAdd = function () {
     const getSvg = (forme, couleur) => createShapeIcon(forme, couleur).options.html;
 
     div.innerHTML = `
-        <div class="map-legend-header">Légende</div>
+        <div class="map-legend-header">Types de chantiers</div>
         <div class="map-legend-body">
             <div class="legend-item">
                 <span class="legend-icon-slot">${getSvg('pin', '#3498db')}</span>
