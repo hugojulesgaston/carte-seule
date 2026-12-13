@@ -161,7 +161,7 @@ function renderDynamicMarkers() {
             // Au clic sur le gros pin : zoome sur le groupe pour séparer les points
             clusterMarker.on('click', () => {
                 const bounds = L.latLngBounds(cluster.map(p => [parseFloat(p.lat), parseFloat(p.lon)]));
-                map.fitBounds(bounds, { padding:, maxZoom: 14 });
+                map.fitBounds(bounds, { padding:[60,60], maxZoom: 14 });
             });
         }
     }
