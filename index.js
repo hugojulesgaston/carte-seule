@@ -172,14 +172,10 @@ function createShapeIcon(forme, couleur) {
     });
 }
 
-// 3bis. Légende discrète fixe sur la carte
-const legend = L.control({ position: 'bottomleft' });
-
-legend.onAdd = function () {
-    const div = L.DomUtil.create('div', 'map-legend');
-	const legend = L.control({ position: 'topleft' });
-    L.DomEvent.disableClickPropagation(div);
-    L.DomEvent.disableScrollPropagation(div);
+// 3bis. Légende discrète fixe (hors conteneur de contrôle Leaflet pour laisser passer tous les clics)
+function addFixedLegend() {
+    const div = document.createElement('div');
+    div.className = 'map-legend';
 
     const getSvg = (forme, couleur) => createShapeIcon(forme, couleur).options.html;
 
@@ -216,10 +212,11 @@ legend.onAdd = function () {
         </div>
     `;
 
-    return div;
-};
+     // Ajout direct dans la page (au-dessus de la carte, sous la modale)
+    document.body.appendChild(div);
+}
 
-legend.addTo(map);
+addFixedLegend();
 
 // 4. Lecture du CSV et regroupement dynamique intégré
 let allPointsData = [];
