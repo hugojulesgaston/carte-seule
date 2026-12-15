@@ -3,13 +3,43 @@ window.L = window.L || window.leaflet;
 const map = L.map('map', {
     center: [46.603354, 1.888334],
     zoom: 6,
-    minZoom: 5,
+    minZoom: 2,
     maxZoom: 14,
     zoomControl: true,
-    attributionControl: false // Supprime le logo et le texte "Leaflet"
+    attributionControl: false
 });
 
-// 2. Contour de la France
+// Détection du paramètre d'URL (?vue=monde)
+const urlParams = new URLSearchParams(window.location.search);
+const isWorldInitial = urlParams.get('vue') === 'monde';
+
+let franceBounds = null;
+let worldLayer = null;
+
+// 2a. Chargement du fond Monde (50m sans Antarctique)
+fetch('world-geo-50m.json')
+    .then(response => response.json())
+    .then(worldData => {
+        worldLayer = L.geoJSON(worldData, {
+            style: {
+                fillColor: '#f8fafc',
+                weight: 1,
+                opacity: 1,
+                color: '#94a3b8',
+                fillOpacity: 1
+            }
+        }).addTo(map);
+
+        worldLayer.bringToBack();
+
+        // Si l'URL demande la vue Monde, cadre immédiatement dessus
+        if (isWorldInitial) {
+            map.fitBounds(worldLayer.getBounds());
+        }
+    })
+    .catch(err => console.warn('Fichier GeoJSON Monde non trouvé :', err));
+
+// 2b. Chargement du contour France
 fetch('metropole.geojson')
     .then(response => response.json())
     .then(geojsonData => {
@@ -22,8 +52,82 @@ fetch('metropole.geojson')
                 fillOpacity: 1
             }
         }).addTo(map);
-        map.fitBounds(franceLayer.getBounds());
+
+        franceBounds = franceLayer.getBounds();
+
+        // Vue par défaut sur la France uniquement si ?vue=monde n'est pas actif
+        if (!isWorldInitial) {
+            map.fitBounds(franceBounds);
+        }
     });
+
+// 2c. Bouton de contrôle France / Monde (synchronisé avec le zoom)
+const viewControl = L.control({ position: 'topleft' });
+
+viewControl.onAdd = function () {
+    const div = L.DomUtil.create('div', 'leaflet-bar view-switcher');
+    L.DomEvent.disableClickPropagation(div);
+
+    const flagFrSvg = `
+        <svg width="18" height="12" viewBox="0 0 3 2" style="border-radius: 1px; box-shadow: 0 0 1px rgba(0,0,0,0.4);">
+            <rect width="1" height="2" x="0" fill="#002395"/>
+            <rect width="1" height="2" x="1" fill="#ffffff"/>
+            <rect width="1" height="2" x="2" fill="#ed2939"/>
+        </svg>
+    `;
+
+    div.innerHTML = `
+        <a href="#" id="btn-france" class="${!isWorldInitial ? 'active-view' : ''}" title="Vue France">${flagFrSvg}</a>
+        <a href="#" id="btn-world" class="${isWorldInitial ? 'active-view' : ''}" title="Vue Monde">🌍</a>
+    `;
+
+    const btnFrance = div.querySelector('#btn-france');
+    const btnWorld = div.querySelector('#btn-world');
+
+    // Fonction qui met à jour l'état visuel (blanc vs grisé)
+    function updateActiveViewButton() {
+        const currentZoom = map.getZoom();
+        const center = map.getCenter();
+
+        // Considéré en "Vue France" si zoom >= 5 ET centré sur la zone France métropolitaine
+        const isInFranceZone = currentZoom >= 5 &&
+            center.lat >= 41 && center.lat <= 52 &&
+            center.lng >= -6 && center.lng <= 10;
+
+        if (isInFranceZone) {
+            btnFrance.classList.add('active-view');
+            btnWorld.classList.remove('active-view');
+        } else {
+            btnWorld.classList.add('active-view');
+            btnFrance.classList.remove('active-view');
+        }
+    }
+
+    // Écoute le zoom manuel (molette/pincement) et le déplacement de la carte
+    map.on('zoomend moveend', updateActiveViewButton);
+
+    btnFrance.onclick = (e) => {
+        e.preventDefault();
+        if (franceBounds) {
+            map.flyToBounds(franceBounds, { duration: 1.2 });
+        }
+    };
+
+    btnWorld.onclick = (e) => {
+        e.preventDefault();
+        if (worldLayer) {
+            map.flyToBounds(worldLayer.getBounds(), { duration: 1.2 });
+        } else {
+            map.flyTo([25, 10], 2, { duration: 1.2 });
+        }
+    };
+
+    return div;
+};
+
+viewControl.addTo(map);
+
+
 
 // 3. Formes SVG
 function createShapeIcon(forme, couleur) {
@@ -68,33 +172,46 @@ function createShapeIcon(forme, couleur) {
     });
 }
 
-// 3bis. Légende fixe sur la carte (3 éléments)
+// 3bis. Légende discrète fixe sur la carte
 const legend = L.control({ position: 'bottomright' });
 
 legend.onAdd = function () {
     const div = L.DomUtil.create('div', 'map-legend');
-
-    // Bloque les clics et le scroll sur la carte sous la légende
+	const legend = L.control({ position: 'topleft' });
     L.DomEvent.disableClickPropagation(div);
     L.DomEvent.disableScrollPropagation(div);
 
-    // Réutilise votre fonction createShapeIcon
     const getSvg = (forme, couleur) => createShapeIcon(forme, couleur).options.html;
 
     div.innerHTML = `
-        <div class="map-legend-header">Types de chantiers</div>
         <div class="map-legend-body">
             <div class="legend-item">
-                <span class="legend-icon-slot">${getSvg('pin', '#3498db')}</span>
-                Personnels
+                <span class="legend-icon-slot">${getSvg('pin', '#2ecc71')}</span>
+                Chantier à mon compte
             </div>
             <div class="legend-item">
-                <span class="legend-icon-slot">${getSvg('pin', '#1abc9c')}</span>
-                Formation
+                <span class="legend-icon-slot">${getSvg('pin', '#e67e22')}</span>
+                Chantier en collaboration
             </div>
             <div class="legend-item">
-                <span class="legend-icon-slot">${getSvg('pin', '#e74c3c')}</span>
-                Collaboratifs
+                <span class="legend-icon-slot">${getSvg('pin', '#f1c40f')}</span>
+                Chantier de ma formation
+            </div>
+            <div class="legend-group">
+                <div class="legend-item">
+                    <span class="legend-icon-slot">${getSvg('pin', '#3498db')}</span>
+                    Chantier collectif
+                </div>
+                <div class="legend-subitems">
+                    <div class="legend-subitem">
+                        <span class="legend-subicon-slot">${getSvg('cercle', '#2c3e50')}</span>
+                        Rencontres charpentesques
+                    </div>
+                    <div class="legend-subitem">
+                        <span class="legend-subicon-slot">${getSvg('cercle', '#2c3e50')}</span>
+                        Charpentiers sans frontière
+                    </div>
+                </div>
             </div>
         </div>
     `;
@@ -206,12 +323,14 @@ const modal = document.getElementById('modal');
 const modalTitle = document.getElementById('modal-title');
 const modalDesc = document.getElementById('modal-desc');
 const carouselImg = document.getElementById('carousel-img');
+const carouselCaption = document.getElementById('carousel-caption');
 const carouselCounter = document.getElementById('carousel-counter');
 const prevBtn = document.getElementById('prevBtn');
 const nextBtn = document.getElementById('nextBtn');
 const defaultPageTitle = document.title;
 
 let currentImages = [];
+let currentCaptions = {}; // Dictionnaire { "1": "Légende 1", "3": "Légende 3" }
 let currentIndex = 0;
 let preferredIndex = 0;
 
@@ -221,6 +340,7 @@ function openCarouselModal(infobulle, id, pref) {
     document.title = titre;
     
     currentImages = [];
+    currentCaptions = {};
     currentIndex = 0;
 
     const prefNum = parseInt(pref, 10);
@@ -228,6 +348,7 @@ function openCarouselModal(infobulle, id, pref) {
     
     carouselImg.src = '';
     carouselImg.alt = 'Chargement des photos...';
+    carouselCaption.textContent = '';
     carouselCounter.textContent = 'Recherche...';
     prevBtn.style.display = 'none';
     nextBtn.style.display = 'none';
@@ -244,7 +365,7 @@ function openCarouselModal(infobulle, id, pref) {
 
     // Fonction interne pour découper le texte en paragraphes <p>
     function afficherTexteFormate(texteBrut) {
-        modalDesc.innerHTML = ''; // Vide la zone
+        modalDesc.innerHTML = '';
         const paragraphes = texteBrut.split(/\r?\n/).filter(ligne => ligne.trim() !== '');
 
         if (paragraphes.length === 0) {
@@ -259,7 +380,7 @@ function openCarouselModal(infobulle, id, pref) {
         });
     }
 
-    // Chargement du texte depuis texte/ID.txt
+    // Chargement du texte global depuis texte/ID.txt
     fetch(`texte/${cleanId}.txt`)
         .then(response => {
             if (!response.ok) throw new Error('Fichier texte absent');
@@ -272,9 +393,31 @@ function openCarouselModal(infobulle, id, pref) {
             modalDesc.innerHTML = '<p>Aucune description disponible pour ce point.</p>';
         });
 
+    // Chargement des légendes depuis images/ID/legendes.csv via PapaParse
+    const folderPath = `images/${cleanId}`;
+    Papa.parse(`${folderPath}/legendes.csv`, {
+        download: true,
+        header: true,
+        skipEmptyLines: true,
+        complete: function(results) {
+            results.data.forEach(row => {
+                // Tolère "ID" ou "id" et "legende" ou "légende"
+                const imgNum = (row.ID || row.id || '').trim();
+                const text = (row.legende || row.légende || '').trim();
+                if (imgNum && text) {
+                    currentCaptions[imgNum] = text;
+                }
+            });
+
+            // Met à jour la légende si l'image est déjà affichée
+            if (currentImages.length > 0) {
+                const activeImgNum = String(currentIndex + 1);
+                carouselCaption.textContent = currentCaptions[activeImgNum] || '';
+            }
+        }
+    });
 
     // Chargement séquentiel des photos depuis images/ID/
-    const folderPath = `images/${cleanId}`;
     loadSequentialImages(folderPath, 1);
 }
 
@@ -313,11 +456,11 @@ function loadSequentialImages(folderPath, index) {
 }
 
 function updateCarousel() {
-     resetZoom(); // Remet l'image à taille normale lors d'un changement de diapo
-    // ... reste de la fonction inchangé
+    resetZoom();
     if (currentImages.length === 0) {
         carouselImg.src = '';
         carouselImg.alt = 'Aucune image trouvée dans ce dossier';
+        carouselCaption.textContent = '';
         carouselCounter.textContent = '0 / 0';
         prevBtn.style.display = 'none';
         nextBtn.style.display = 'none';
@@ -325,6 +468,11 @@ function updateCarousel() {
     }
 
     carouselImg.src = currentImages[currentIndex];
+    
+    // Correspondance exacte avec le numéro de l'image (1.jpg -> ID "1")
+    const imgNumber = String(currentIndex + 1);
+    carouselCaption.textContent = currentCaptions[imgNumber] || '';
+    
     carouselCounter.textContent = `${currentIndex + 1} / ${currentImages.length}`;
 
     const showArrows = currentImages.length > 1 ? 'block' : 'none';
@@ -339,10 +487,10 @@ function changeSlide(direction) {
 }
 
 function closeModal() {
-     resetZoom(); // Remet l'image à taille normale lors d'un changement de diapo
-    // ... reste de la fonction inchangé
+    resetZoom();
     modal.style.display = 'none';
     carouselImg.src = '';
+    carouselCaption.textContent = '';
     document.title = defaultPageTitle;
 }
 
@@ -358,6 +506,7 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+
 // --- 6. ZOOM ET DÉPLACEMENT UNIVERSELS (SOURIS + SMARTPHONE) ---
 const carouselContainer = document.querySelector('.carousel-container');
 const zoomBadge = document.getElementById('zoom-badge');
@@ -366,7 +515,7 @@ let currentZoom = 1;
 let translateX = 0;
 let translateY = 0;
 const minZoom = 1;
-const maxZoom = 7;
+const maxZoom = 6;
 
 let isDragging = false;
 let startX = 0;
@@ -496,4 +645,3 @@ carouselContainer.addEventListener('touchend', function (e) {
         isDragging = false;
     }
 });
-
