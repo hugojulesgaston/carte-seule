@@ -173,7 +173,7 @@ function createShapeIcon(forme, couleur) {
 }
 
 // 3bis. Légende discrète fixe sur la carte
-const legend = L.control({ position: 'bottomright' });
+const legend = L.control({ position: 'bottomleft' });
 
 legend.onAdd = function () {
     const div = L.DomUtil.create('div', 'map-legend');
