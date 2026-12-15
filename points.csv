@@ -1,8 +1,8 @@
 ﻿id;lat;lon;forme;couleur;infobulle;pref
-1;48.9691;-1.3499;pin;#3498db;Philippe avant;3
-2;48.9791;-1.3599;cercle;#2c3e50;Appenti à Prépotin;2
-3;48.9891;-1.3699;triangle;#2ecc71;Ailleurs1;4
-4;44.8383;-0.3914;carre;#1abc9c;Ailleurs2;2
+1;48.9591;-1.3499;pin;#3498db;Philippe avant;3
+2;48.8592;-1.400;cercle;#2c3e50;Appenti à Prépotin;2
+3;48.9593;-1.3101;triangle;#2ecc71;Ailleurs1;4
+4;55.6741;12.5426;pin;#1abc9c;Ailleurs2;2
 5;43.4532;3.5894;etoile;#9b59b6;Ailleurs3;1
 6;48.3280;1.5321;croix;#e67e22;Ailleurs4;3
 7;47.0531;4.9971;losange;#f1c40f;Ailleurs5;7
