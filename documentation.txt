@@ -1,12 +1,15 @@
+DOCUMENTATION UTILISATEUR
+
 Pour ajouter un chantier, il suffit de le créer dans le fichier Excel "fichier données de test pour site Pierrot.xlsx". Enregistrer puis faire un enregistrer sous "points.csv" (choisir type texte brut avec délimiteurs) avec encodage UTF-8 
-Créer la page de texte de description du chantier (avec le bloc note, pas word!) qui sera affiché avec le diaporama. Le nommer x.txt (où x est le numéro du chantier). Pour faire apparaître une lettrine au début du paragraphe suivant, il suffit de passer deux fois à la ligne.
-Choisir les photos qui alimenteront le carrousel et les renommer pour définir l'ordre d'affichage : 1.jpg, 2.jpg, 3.jpg, etc.
-Remplacer le fichier points.csv à la racine du site par le nouveau créé. 
+Créer la page de texte de description du chantier (avec le bloc note, pas word!) qui sera affiché avec le diaporama. Le nommer x.txt (où x représente le numéro du chantier dans le fichier points.csv). Pour faire apparaître une lettrine au début du paragraphe suivant, il suffit de passer deux fois à la ligne.
+Choisir les photos qui alimenteront le carrousel pour ce chantier et les renommer pour définir l'ordre d'affichage : 1.jpg, 2.jpg, 3.jpg, etc.
+Créer un fichier pour les légendes des photos nommé legendes.csv
+Remplacer le fichier points.csv à la racine du site par le nouveau points.csv. 
 Déposer le fichier x.txt dans le répertoire /texte
-Déposer les fichiers photos dans le répertoire /images/x (où x est bien entendu le numéro du chantier)
+Déposer les fichiers photos et le fichier legendes.csv dans le répertoire /images/x (où x est bien entendu le numéro du chantier)
 
 
-Structure du fichier
+Structure du fichier points.csv
 
 id    Numéro unique de référence du chantier
 lat		Latitude à relever dans GoogleMap
@@ -14,10 +17,27 @@ lon		Longitude à relever dans GoogleMap
 forme		Forme de la balise (voir détail ci-dessous)
 couleur		Couleur de la balise (voir détail ci-dessous)
 infobulle	Texte à afficher lorsqu'on survole la balise et qui sera le titre du carroussel
-pref		Indique le numéro de la première photo du carroussel (qui symbolise le projet)
+pref		Indique le numéro de la première photo du carroussel (qui symbolise le projet), pas forcément la première du diaporama.
 
+Il se présente donc ainsi :
 
-Formes possibles (cercle par défaut si vide)
+id;lat;lon;forme;couleur;infobulle;pref
+1;48.9591;-1.3499;pin;#3498db;Philippe avant;3
+2;48.8592;-1.400;cercle;#2c3e50;Appenti à Prépotin;2
+
+Structure du fichier legendes.csv
+
+id    Numéro unique de la photo dans ce répertoire. Exemple : 1 pour le fichier 1.jpg, 2 pour le fichier 2.jpg (non obligatoire : une photo peut être omise sans que cela pose problème)
+legende		Texte à afficher sous la photo (non obligatoire : une photo peut ne pas encore avoir de légende)
+
+Il se présente donc ainsi :
+
+ID;legende
+1;C'était bien lourd les matériels à l'époque.
+2;En plein boulot chez Michel Tournier
+3;Ce devait être vers Cereste
+
+Code de formes possibles pour le fichier points.csv (cercle par défaut si vide)
 
 cercle 
 carre
@@ -25,11 +45,30 @@ etoile
 triangle
 hexagone
 losange
-pin
+pin   -> correspond au marqueur gps
 etoile
 
+Code de couleurs retenues pour la légende
 
-Couleur			Code à mettre dans le CSV	Rendu visuel
+#2ecc71      Chantier à mon compte
+#e67e22      Chantier en collaboration
+#f1c40f      Chantier de ma formation
+#3498db      Chantier collectif
+
+
+DOCUMENTATION PLUS TECHNIQUE
+
+Balise SVG	Forme			Utilisation principale
+
+<circle>	Cercle			Point standard
+<rect>		Rectangle / Carré	Peut avoir des coins arrondis (rx, ry)
+<ellipse>	Ellipse			Cercle étiré
+<polygon>	Polygone fermé		Triangle, losange, étoile, hexagone...
+<polyline>	Ligne brisée ouverte	Graphiques, tracés
+<line>		Segment de droite	Séparateurs
+<path>		Tracé libre		Courbes complexes, gouttes (pins GPS), icônes
+
+Couleur			    Code à mettre dans le CSV	     Rendu visuel
 
 Rouge corail		#e74c3c				Rouge vif, idéal pour les alertes ou sièges
 Bleu océan		#3498db				Bleu doux et très lisible
@@ -41,14 +80,3 @@ Orange carotte		#e67e22				Orange chaleureux
 Violet améthyste	#9b59b6				Violet équilibré
 Turquoise		#1abc9c				Entre le bleu et le vert
 Gris ardoise		#7f8c8d				Neutre, utile pour les points inactifs
-
-
-Balise SVG	Forme			Utilisation principale
-
-<circle>	Cercle			Point standard
-<rect>		Rectangle / Carré	Peut avoir des coins arrondis (rx, ry)
-<ellipse>	Ellipse			Cercle étiré
-<polygon>	Polygone fermé		Triangle, losange, étoile, hexagone...
-<polyline>	Ligne brisée ouverte	Graphiques, tracés
-<line>		Segment de droite	Séparateurs
-<path>		Tracé libre		Courbes complexes, gouttes (pins GPS), icônes
