@@ -8,16 +8,19 @@
     <link rel="stylesheet" href="leaflet.css" />
     <style>
         html, body, .site-content {
-		    margin: 0;
-		    padding: 0;
-		    height: 100%;
-		    width: 100%;
+			margin: 0;
+			padding: 0;
+			height: 100%;
+			width: 100%;
+			overflow: hidden; /* Supprime tout ascenseur vertical ou horizontal */
 		}
+
 		#map {
-		    height: 100vh;
-		    width: 100%;
-		    background-color: #eef2f5;
+			height: 100%; /* Utilise 100% du parent au lieu de 100vh pour éviter le débordement sur mobile */
+			width: 100%;
+			background-color: #eef2f5;
 		}
+
         .custom-shape {
             display: flex;
             align-items: center;
@@ -38,17 +41,18 @@
             justify-content: center;
             align-items: center;
         }
-        .modal-content {
-            background: #1a252f;
-            width: 90%;
-            max-width: 1100px;
-            height: 82%;
-            border-radius: 8px;
-            overflow: hidden;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.4);
-        }
+		.modal-content {
+			background: #1a252f;
+			width: 96%;
+			max-width: none; /* Supprime toute limite sur les très grands écrans */
+			height: 96%;     /* Occupe presque toute la hauteur de l'écran */
+			border-radius: 8px;
+			overflow: hidden;
+			display: flex;
+			flex-direction: column;
+			box-shadow: 0 8px 25px rgba(0,0,0,0.4);
+		}
+
         .modal-header {
             padding: 14px 20px;
             background: #2c3e50;
@@ -169,20 +173,11 @@
         }
         .carousel-prev { left: 20px; }
         .carousel-next { right: 20px; }
-        .carousel-counter {
-            position: absolute;
-            bottom: 15px;
-            background: rgba(0, 0, 0, 0.65);
-            color: white;
-            padding: 5px 14px;
-            border-radius: 20px;
-            font-size: 14px;
-            z-index: 20;
-        }
+        
         @media (max-width: 768px) {
 			.modal-content {
 				width: 96%;
-				height: 90%;
+				height: 96%;
 			}
 			.modal-body-split {
 				flex-direction: column;
@@ -200,53 +195,171 @@
 			}
 			.carousel-prev { left: 10px; }
 			.carousel-next { right: 10px; }
-		}
-		/* Légende à taille fixe (3 éléments) */
+			
+			/* Repositionnement de la légende en bas à gauche sur mobile */
 			.map-legend {
-			    width: 220px;
-			    height: 148px;
-			    box-sizing: border-box;
-			    resize: none;
-			    overflow: hidden;
-			    background: rgba(255, 255, 255, 0.96);
-			    border-radius: 8px;
-			    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
-			    font-family: Arial, sans-serif;
-			    color: #2c3e50;
-			    border: 1px solid #cbd5e1;
+				top: auto;
+				bottom: 12px;
+				left: 10px;
+				transform: none;
+				width: 210px;
+				height: 175px; /* Légèrement plus compacte sur mobile */
 			}
-			
-			.map-legend-header {
-			    background: #2c3e50;
-			    color: #ffffff;
-			    padding: 8px 12px;
-			    font-size: 14px;
-			    font-weight: bold;
-			}
-			
 			.map-legend-body {
-			    padding: 10px 12px;
-			    display: flex;
-			    flex-direction: column;
-			    gap: 8px;
+				gap: 5px;
 			}
-			
 			.legend-item {
-			    display: flex;
-			    align-items: center;
-			    font-size: 13px;
-			    white-space: nowrap;
+				font-size: 12px;
 			}
-			
-			.legend-icon-slot {
-			    width: 22px;
-			    height: 22px;
-			    margin-right: 10px;
-			    display: flex;
-			    align-items: center;
-			    justify-content: center;
-			    flex-shrink: 0;
+			.legend-subitem {
+				font-size: 11px;
 			}
+		}
+		/* Légende discrète à taille fixe (4 items + 2 sous-items) */
+		.map-legend {
+			position: fixed;
+			left: 12px;
+			top: 50vh;
+			transform: translateY(-50%);
+			margin: 0 !important;
+			width: 235px;
+			height: 195px;
+			box-sizing: border-box;
+			resize: none;
+			overflow: hidden;
+			background: transparent;
+			border: none;
+			box-shadow: none;
+			font-family: Arial, sans-serif;
+			color: #2c3e50;
+		}
+
+		.map-legend-body {
+			padding: 4px;
+			display: flex;
+			flex-direction: column;
+			gap: 8px;
+		}
+
+		.legend-item {
+			display: flex;
+			align-items: center;
+			font-size: 13px;
+			white-space: nowrap;
+		}
+
+		/* Bloc regroupant le 4e item et ses sous-items */
+		.legend-group {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+		}
+
+		.legend-subitems {
+			display: flex;
+			flex-direction: column;
+			gap: 5px;
+			padding-left: 26px; /* Décalage vers la droite sous le 4e item */
+		}
+
+		.legend-subitem {
+			display: flex;
+			align-items: center;
+			font-size: 12px;
+			color: #475569;
+			white-space: nowrap;
+		}
+
+		.legend-icon-slot {
+			width: 22px;
+			height: 22px;
+			margin-right: 10px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+		}
+
+		.legend-subicon-slot {
+			width: 10px;
+			height: 10px;
+			margin-right: 8px;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			flex-shrink: 0;
+		}
+		
+		/* Boutons de bascule France / Monde */
+		.view-switcher a {
+			font-size: 16px;
+			line-height: 30px;
+			text-decoration: none;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			/* État par défaut = vue INACTIVE (légèrement grisé et atténué) */
+			background-color: #cbd5e1;
+			opacity: 0.7;
+			transition: background-color 0.2s, opacity 0.2s;
+		}
+
+		.view-switcher a:hover {
+			background-color: #f1f5f9;
+			opacity: 0.9;
+		}
+
+		/* Vue ACTIVE = fond blanc net */
+		.view-switcher a.active-view {
+			background-color: #ffffff;
+			opacity: 1;
+		}
+
+		/* Halo discret pour garder la légende lisible au-dessus des continents */
+		.map-legend {
+			text-shadow: 0 0 4px #eef2f5, 0 0 4px #eef2f5, 0 0 4px #eef2f5;
+		}
+
+		/* Conteneur unique en bas du carrousel */
+		.carousel-footer {
+			position: absolute;
+			bottom: 24px; /* Hauteur globale depuis le bas de l'écran */
+			left: 50%;
+			transform: translateX(-50%);
+			width: 85%;
+			display: flex;
+			flex-direction: column;
+			align-items: center;
+			gap: 8px; /* Espacement fixe garanti entre le compteur et la légende */
+			z-index: 20;
+			pointer-events: none;
+		}
+
+		.carousel-counter {
+			position: static;
+			bottom: auto;
+			background: rgba(0, 0, 0, 0.65);
+			color: white;
+			padding: 5px 14px;
+			border-radius: 20px;
+			font-size: 14px;
+		}
+
+
+		.carousel-caption {
+			background: rgba(0, 0, 0, 0.75);
+			color: #ffffff;
+			padding: 6px 16px;
+			border-radius: 6px;
+			font-size: 14px;
+			line-height: 1.4;
+			text-align: center;
+		}
+
+		/* Cache la boîte noire si la photo n'a pas de légende */
+		.carousel-caption:empty {
+			display: none;
+		}
 
     </style>
 </head>
@@ -265,18 +378,26 @@
             <div class="modal-body-split">
                 <div id="modal-desc" class="modal-description"></div>
                 <div class="carousel-container">
-                    <button class="carousel-btn carousel-prev" id="prevBtn" onclick="changeSlide(-1)">❮</button>
-                    <img id="carousel-img" class="carousel-image" src="" alt="Photo du projet" />
-                    <button class="carousel-btn carousel-next" id="nextBtn" onclick="changeSlide(1)">❯</button>
-                    <div class="zoom-badge" id="zoom-badge">Zoom : 1.0x</div>
-                    <div class="carousel-counter" id="carousel-counter">1 / 1</div>
-                </div>
+					<button class="carousel-btn carousel-prev" id="prevBtn" onclick="changeSlide(-1)">❮</button>
+					<img id="carousel-img" class="carousel-image" src="" alt="Photo du projet" />
+					<button class="carousel-btn carousel-next" id="nextBtn" onclick="changeSlide(1)">❯</button>
+					<div class="zoom-badge" id="zoom-badge">Zoom : 1.0x</div>
+					
+					<!-- Conteneur unique empilant le compteur puis la légende -->
+					<div class="carousel-footer">
+						<div class="carousel-counter" id="carousel-counter">1 / 1</div>
+						<div class="carousel-caption" id="carousel-caption"></div>
+					</div>
+				</div>
+
             </div>
         </div>
     </div>
 
+    <script src="layout.js"></script>
     <script src="leaflet-global.js"></script>
     <script src="papaparse.min.js"></script>
     <script src="index.js"></script>
 </body>
 </html>
+
