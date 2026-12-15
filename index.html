@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mes travaux - Carte Interactive</title>
     <link rel="stylesheet" href="leaflet.css" />
-    <style>
+<style>
         html, body, .site-content {
 			margin: 0;
 			padding: 0;
@@ -195,14 +195,11 @@
 			.carousel-prev { left: 10px; }
 			.carousel-next { right: 10px; }
 			
-			/* Repositionnement de la légende en bas à gauche sur mobile */
 			.map-legend {
-				top: auto;
-				bottom: 12px;
-				left: 10px;
-				transform: none;
+				left: 10px !important;
+				bottom: 14px !important;
 				width: 210px;
-				height: 175px; /* Légèrement plus compacte sur mobile */
+				height: 175px;
 			}
 			.map-legend-body {
 				gap: 5px;
@@ -214,24 +211,29 @@
 				font-size: 11px;
 			}
 		}
+			
 		/* Légende discrète à taille fixe (4 items + 2 sous-items) */
-		.map-legend {
-			position: fixed;
-			left: 12px;
-			top: 50vh;
-			transform: translateY(-50%);
-			margin: 0 !important;
-			width: 235px;
-			height: 195px;
-			box-sizing: border-box;
-			resize: none;
-			overflow: hidden;
-			background: transparent;
-			border: none;
-			box-shadow: none;
-			font-family: Arial, sans-serif;
-			color: #2c3e50;
-		}
+		/* Légende de la carte : collée en bas à gauche sur PC ET Mobile */
+			.map-legend {
+				position: fixed !important;
+				left: 12px !important;
+				top: auto !important;
+				bottom: 16px !important;
+				transform: none !important;
+				margin: 0 !important;
+				width: 235px;
+				height: 195px;
+				box-sizing: border-box;
+				resize: none;
+				overflow: hidden;
+				background: transparent;
+				border: none;
+				box-shadow: none;
+				font-family: Arial, sans-serif;
+				color: #2c3e50;
+				text-shadow: 0 0 4px #eef2f5, 0 0 4px #eef2f5, 0 0 4px #eef2f5;
+			}
+
 
 		.map-legend-body {
 			padding: 4px;
@@ -359,16 +361,17 @@
 		/* Cache la boîte noire si la photo n'a pas de légende */
 		.carousel-caption:empty {
 			display: none;
-		}
-		/* Police Arial unifiée pour l'ensemble de la modale */
-			.modal-header,
-			.modal-description,
-			.carousel-counter,
-			.carousel-caption,
-			.zoom-badge {
-			    font-family: Arial, Helvetica, sans-serif;
-			}
 		
+		
+		/* Police Arial unifiée pour l'ensemble de la modale */
+		.modal-header,
+		.modal-description,
+		.carousel-counter,
+		.carousel-caption,
+		.zoom-badge {
+			font-family: Arial, Helvetica, sans-serif;
+		}
+
     </style>
 </head>
 <body>
